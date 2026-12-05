@@ -31,7 +31,8 @@ namespace Test.Shared
                     SelfBackupSuite.Build(),
                     ServiceSuite.Build(),
                     CoverageSuite.Build(),
-                    TelemetrySuite.Build()
+                    TelemetrySuite.Build(),
+                    TrayMenuSuite.Build()
                 };
             }
         }

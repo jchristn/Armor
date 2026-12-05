@@ -9,7 +9,7 @@ with the ready-made scripts under [`scripts/`](scripts/) and by hand.
 Everything below assumes the published layout from
 [`GETTING_STARTED.md`](GETTING_STARTED.md): the agent and the TUI published **side by
 side** into `dist/` at the repository root (macOS uses
-`~/Applications/Armor.app/Contents/MacOS/`), so the tray's **Open** action can find the
+`~/Applications/Armor.app/Contents/MacOS/`), so the tray's **Open Armor Console** action can find the
 console. If you haven't published yet, run the `install` script for your platform first —
 it builds from source and publishes both executables into `dist/` on Windows, Linux and WSL,
 or installs `~/Applications/Armor.app` on macOS.

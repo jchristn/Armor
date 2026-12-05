@@ -7,6 +7,8 @@
   <ItemGroup>
     <ProjectReference Include="..\Armor.Core\Armor.Core.csproj" />
     <ProjectReference Include="..\Armor.Telemetry\Armor.Telemetry.csproj" />
+    <!-- For the tray menu model (TrayMenuSuite); it does not touch Avalonia types. -->
+    <ProjectReference Include="..\Armor.Agent\Armor.Agent.csproj" />
   </ItemGroup>
 
   <ItemGroup>

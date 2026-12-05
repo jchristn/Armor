@@ -23,6 +23,13 @@ First release with downloadable installers on
   failure, so one hung run can no longer stop every other schedule.
 
 ### Changed
+- **Reorganized tray menu with a Help submenu.** The menu now reads: the version, the agent's status
+  (shortened to one line; the full text is in the icon's tooltip), **About Armor**, **Open Armor
+  Console** (was *Open*), **Back Up Now**, **Help**, and **Quit Armor** (was *Exit*). **Help** links to the
+  GitHub project, Getting Started, the changelog, Report an Issue, and the
+  [Armor Discord server](https://discord.gg/tRAN8HgvK5), and opens the data folder (`~/.armor`), the
+  logs, and the crash logs. *Back Up Now* says *Loading policies…* until the agent is ready instead of
+  briefly claiming that no policies are configured.
 - **Clearer steps past macOS's "Armor Not Opened" prompt.** The release notes now open with the exact
   dialog text and how to get past it (and the same for Windows SmartScreen), and the unsigned `.dmg`
   includes an *If Armor won't open.txt* note beside the app.

@@ -4,8 +4,8 @@ namespace Armor.Agent
     using System.Collections.Generic;
     using System.IO;
     using System.Reflection;
-    using System.Text;
     using System.Threading.Tasks;
+    using Armor.Core.Configuration;
     using Armor.Core.Models;
     using Avalonia;
     using Avalonia.Controls;
@@ -14,17 +14,23 @@ namespace Armor.Agent
     using Avalonia.Threading;
 
     /// <summary>
-    /// The Avalonia application for the Armor agent. It builds the tray icon and its menu (the version line,
-    /// About, Open, Back up now, Status, Exit) and starts the background agent host that runs scheduled backups. The status menu
-    /// item reflects the host's current state.
+    /// The Avalonia application for the Armor agent. It builds the tray icon and its menu (laid out by
+    /// <see cref="TrayMenuModel"/>: the version and status lines, About, Open Armor Console, Back Up Now, Help,
+    /// Quit) and starts the background agent host that runs scheduled backups.
     /// </summary>
     public sealed class App : Application
     {
+        private readonly ArmorPaths _Paths = new ArmorPaths();
+        private readonly NativeMenu _Menu = new NativeMenu();
         private AgentHost? _Host;
         private TrayIcon? _Tray;
         private NativeMenuItem? _StatusItem;
-        private NativeMenu? _BackupMenu;
-        private string _BackupSignature = String.Empty;
+        private string _Fingerprint = String.Empty;
+
+        // Read and written on the UI thread only.
+        private string _Status = "Starting";
+        private bool _PoliciesLoaded = false;
+        private List<TrayPolicy> _Policies = new List<TrayPolicy>();
 
         /// <summary>
         /// Initialize application-level styles.
@@ -50,42 +56,12 @@ namespace Armor.Agent
 
         private void BuildTray()
         {
-            NativeMenu menu = new NativeMenu();
-
-            // The running version, like the Mux and Armada Harbor trays: a disabled first line.
-            menu.Items.Add(new NativeMenuItem(AgentVersion.VersionLine()) { IsEnabled = false });
-            menu.Items.Add(new NativeMenuItemSeparator());
-
-            NativeMenuItem about = new NativeMenuItem("About");
-            about.Click += OnAbout;
-            menu.Items.Add(about);
-
-            NativeMenuItem open = new NativeMenuItem("Open");
-            open.Click += OnOpen;
-            menu.Items.Add(open);
-
-            // "Back up now" holds a submenu of policies; picking one starts an interactive backup in the
-            // agent. Populated once the runtime context is ready and refreshed as the policy list changes.
-            NativeMenuItem backup = new NativeMenuItem("Back up now");
-            _BackupMenu = new NativeMenu();
-            _BackupMenu.Items.Add(new NativeMenuItem("Loading policies…") { IsEnabled = false });
-            backup.Menu = _BackupMenu;
-            menu.Items.Add(backup);
-
-            _StatusItem = new NativeMenuItem("Status: Starting");
-            _StatusItem.IsEnabled = false;
-            menu.Items.Add(_StatusItem);
-
-            menu.Items.Add(new NativeMenuItemSeparator());
-
-            NativeMenuItem exit = new NativeMenuItem("Exit");
-            exit.Click += OnExit;
-            menu.Items.Add(exit);
+            RefreshMenu();
 
             _Tray = new TrayIcon();
-            _Tray.ToolTipText = "Armor — data protection for the paranoid";
+            _Tray.ToolTipText = TrayMenuModel.ToolTip(_Status);
             _Tray.Icon = LoadIcon();
-            _Tray.Menu = menu;
+            _Tray.Menu = _Menu;
 
             // macOS menu-bar icons are template images, like the Mux and Armada trays: the system draws the
             // glyph from its alpha alone, in the menu bar's own color, so it follows light and dark mode. The
@@ -98,6 +74,105 @@ namespace Armor.Agent
             // Avalonia 12 only creates the native tray icon once it is attached to the application; a TrayIcon
             // that is merely constructed stays invisible on every platform.
             TrayIcon.SetIcons(this, new TrayIcons { _Tray });
+        }
+
+        /// <summary>
+        /// Bring the menu up to date. The menu is rebuilt in place only when its layout changed (a policy was
+        /// added, renamed or removed), so an open menu is not disturbed on every status change; otherwise only
+        /// the status line's text is updated. Call on the UI thread.
+        /// </summary>
+        private void RefreshMenu()
+        {
+            TrayMenuState state = new TrayMenuState
+            {
+                VersionLine = AgentVersion.VersionLine(),
+                Status = _Status,
+                PoliciesLoaded = _PoliciesLoaded,
+                Policies = _Policies
+            };
+            List<TrayMenuEntry> entries = TrayMenuModel.Build(state);
+            string fingerprint = TrayMenuModel.Fingerprint(entries);
+
+            if (fingerprint != _Fingerprint || _StatusItem == null)
+            {
+                _Fingerprint = fingerprint;
+                _StatusItem = null;
+                _Menu.Items.Clear();
+                AddEntries(_Menu, entries);
+            }
+            else
+            {
+                foreach (TrayMenuEntry entry in entries)
+                {
+                    if (entry.IsStatus && _StatusItem.Header != entry.Header)
+                        _StatusItem.Header = entry.Header;
+                }
+            }
+
+            if (_Tray != null)
+                _Tray.ToolTipText = TrayMenuModel.ToolTip(_Status);
+        }
+
+        private void AddEntries(NativeMenu menu, IEnumerable<TrayMenuEntry> entries)
+        {
+            foreach (TrayMenuEntry entry in entries)
+            {
+                if (entry.Kind == TrayMenuEntryKind.Separator)
+                {
+                    menu.Items.Add(new NativeMenuItemSeparator());
+                    continue;
+                }
+
+                NativeMenuItem item = new NativeMenuItem(entry.Header);
+                item.IsEnabled = entry.IsEnabled;
+                if (entry.Kind == TrayMenuEntryKind.Submenu)
+                {
+                    NativeMenu submenu = new NativeMenu();
+                    AddEntries(submenu, entry.Children);
+                    item.Menu = submenu;
+                }
+                else if (entry.Command != TrayCommand.None)
+                {
+                    TrayCommand command = entry.Command;
+                    string argument = entry.Argument;
+                    item.Click += (sender, args) => Execute(command, argument);
+                }
+
+                if (entry.IsStatus)
+                    _StatusItem = item;
+                menu.Items.Add(item);
+            }
+        }
+
+        private void Execute(TrayCommand command, string argument)
+        {
+            switch (command)
+            {
+                case TrayCommand.ShowAbout:
+                    ShowAbout();
+                    break;
+                case TrayCommand.OpenConsole:
+                    _Host?.LaunchTui();
+                    break;
+                case TrayCommand.BackUpPolicy:
+                    _Host?.RunPolicyBackup(argument);
+                    break;
+                case TrayCommand.OpenUrl:
+                    ShellOpener.OpenUrl(argument);
+                    break;
+                case TrayCommand.OpenDataFolder:
+                    ShellOpener.OpenFolder(_Paths.RootDirectory);
+                    break;
+                case TrayCommand.OpenLogs:
+                    ShellOpener.OpenFolder(_Paths.LogDirectory);
+                    break;
+                case TrayCommand.OpenCrashLogs:
+                    ShellOpener.OpenFolder(_Paths.CrashLogDirectory);
+                    break;
+                case TrayCommand.Quit:
+                    Quit();
+                    break;
+            }
         }
 
         private static WindowIcon? LoadIcon()
@@ -125,54 +200,35 @@ namespace Armor.Agent
         {
             Dispatcher.UIThread.Post(() =>
             {
-                if (_StatusItem != null)
-                    _StatusItem.Header = "Status: " + status;
+                _Status = status;
+                RefreshMenu();
             });
 
             // A status change means the context is up and a tick just ran — a cheap, natural moment to keep
-            // the "Back up now" policy list current (the rebuild is skipped when the list is unchanged).
-            _ = RefreshBackupMenuAsync();
+            // the "Back Up Now" policy list current (the menu is rebuilt only when the list changed).
+            _ = RefreshPoliciesAsync();
         }
 
-        private async Task RefreshBackupMenuAsync()
+        private async Task RefreshPoliciesAsync()
         {
             AgentHost? host = _Host;
-            if (host == null)
+            if (host == null || !host.IsReady)
                 return;
 
-            IReadOnlyList<Policy> policies = await host.ListPoliciesAsync().ConfigureAwait(true);
-
-            // Skip the rebuild unless the set of policies actually changed, so an open menu is not disturbed
-            // on every tick.
-            StringBuilder signatureBuilder = new StringBuilder();
+            IReadOnlyList<Policy> policies = await host.ListPoliciesAsync().ConfigureAwait(false);
+            List<TrayPolicy> trayPolicies = new List<TrayPolicy>();
             foreach (Policy policy in policies)
-                signatureBuilder.Append(policy.Id).Append('=').Append(policy.Name).Append('|');
-            string signature = signatureBuilder.ToString();
+                trayPolicies.Add(new TrayPolicy(policy.Id, policy.Name));
 
             Dispatcher.UIThread.Post(() =>
             {
-                if (_BackupMenu == null || signature == _BackupSignature)
-                    return;
-                _BackupSignature = signature;
-                _BackupMenu.Items.Clear();
-
-                if (policies.Count == 0)
-                {
-                    _BackupMenu.Items.Add(new NativeMenuItem("No policies configured") { IsEnabled = false });
-                    return;
-                }
-
-                foreach (Policy policy in policies)
-                {
-                    string policyId = policy.Id;
-                    NativeMenuItem item = new NativeMenuItem(policy.Name);
-                    item.Click += (sender, e) => _Host?.RunPolicyBackup(policyId);
-                    _BackupMenu.Items.Add(item);
-                }
+                _Policies = trayPolicies;
+                _PoliciesLoaded = true;
+                RefreshMenu();
             });
         }
 
-        private void OnAbout(object? sender, EventArgs e)
+        private static void ShowAbout()
         {
             // With no Dock tile on macOS the agent is never the active app, so a new window would open behind
             // whatever is focused; activate it explicitly.
@@ -181,12 +237,7 @@ namespace Armor.Agent
             window.Activate();
         }
 
-        private void OnOpen(object? sender, EventArgs e)
-        {
-            _Host?.LaunchTui();
-        }
-
-        private void OnExit(object? sender, EventArgs e)
+        private void Quit()
         {
             _Host?.Stop();
             if (_Tray != null)

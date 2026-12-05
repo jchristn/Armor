@@ -17,6 +17,31 @@ namespace Armor.Core
         public const string Tagline = "Data protection for the paranoid.";
 
         /// <summary>
+        /// The project's GitHub repository.
+        /// </summary>
+        public const string RepositoryUrl = "https://github.com/jchristn/Armor";
+
+        /// <summary>
+        /// The getting-started guide.
+        /// </summary>
+        public const string GettingStartedUrl = RepositoryUrl + "/blob/main/GETTING_STARTED.md";
+
+        /// <summary>
+        /// The changelog.
+        /// </summary>
+        public const string ChangelogUrl = RepositoryUrl + "/blob/main/CHANGELOG.md";
+
+        /// <summary>
+        /// The page for reporting a new issue.
+        /// </summary>
+        public const string IssuesUrl = RepositoryUrl + "/issues/new";
+
+        /// <summary>
+        /// The community Discord server.
+        /// </summary>
+        public const string DiscordUrl = "https://discord.gg/tRAN8HgvK5";
+
+        /// <summary>
         /// Name of the Armor configuration directory created beneath the user's home directory.
         /// </summary>
         public const string ConfigDirectoryName = ".armor";

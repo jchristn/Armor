@@ -45,7 +45,7 @@ You should see every case pass and an `OVERALL PASS` line at the end.
 
 On macOS, run `./scripts/macos/install.sh` (or `reinstall.sh`) to build a
 self-contained `~/Applications/Armor.app`. Open it in Finder to start the menu-bar
-agent, then choose **Open** from its menu for the terminal console. Both executables
+agent, then choose **Open Armor Console** from its menu for the terminal console. Both executables
 ship together in the app; no .NET runtime or administrator access is required.
 `install.sh` fails if the app is already installed; `reinstall.sh` replaces it, and both
 refuse while Armor is running (stop it with `./scripts/macos/kill-armor.sh`).
@@ -58,7 +58,7 @@ The same scripts exist for Windows, Linux and WSL under `scripts/`; see
 
 ### Publish a runnable copy
 
-For day-to-day use — and so the tray's **Open** action can find the console — publish
+For day-to-day use — and so the tray's **Open Armor Console** action can find the console — publish
 the agent and the TUI **into the same folder** so the two executables sit side by side:
 
 ```bash
@@ -69,7 +69,7 @@ dotnet publish src/Armor.Tui   -c Release -f net10.0 -o dist
 Now `dist/` contains `Armor.Agent` and `Armor.Tui` (with `.exe` extensions on Windows).
 You can run either directly from there. During development you can also skip publishing
 and use `dotnet run` as shown below, but then the agent and TUI live in separate build
-folders and the tray's **Open** action won't be able to launch the console.
+folders and the tray's **Open Armor Console** action won't be able to launch the console.
 
 ## Run the terminal console
 
@@ -182,8 +182,15 @@ menu item will surface it directly.
 
 The agent (`Armor.Agent`) is the always-on process. It shows Armor's icon in your system
 tray and runs your schedules in the background even when the console is closed. Its tray
-menu has four items: **About** (a small info window), **Open** (launches the TUI in a
-terminal), **Status** (the agent's current state), and **Exit** (stops the agent).
+menu shows the running version and the agent's current status at the top (the full status is
+in the icon's tooltip), then:
+
+- **About Armor**: a small info window.
+- **Open Armor Console**: launches the TUI in a terminal.
+- **Back Up Now**: starts a backup of the policy you pick.
+- **Help**: links to the GitHub project, this guide, the changelog, the issue tracker and the
+  Armor Discord server, and opens the data folder (`~/.armor`), the logs, or the crash logs.
+- **Quit Armor**: stops the agent.
 
 Start it from your published copy:
 
@@ -192,7 +199,7 @@ Start it from your published copy:
 ./Armor.Agent          # or double-click Armor.Agent.exe on Windows
 ```
 
-The icon appears in the tray. **Open** looks for `Armor.Tui` next to `Armor.Agent`, which
+The icon appears in the tray. **Open Armor Console** looks for `Armor.Tui` next to `Armor.Agent`, which
 is why publishing both into `dist/` matters.
 
 Platform notes for the tray itself:

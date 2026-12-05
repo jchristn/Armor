@@ -31,6 +31,15 @@ namespace Armor.Agent
         public event Action<string>? StatusChanged;
 
         /// <summary>
+        /// Whether the runtime context is open, so <see cref="ListPoliciesAsync"/> reflects the database
+        /// rather than returning an empty list because the agent is still starting.
+        /// </summary>
+        public bool IsReady
+        {
+            get { return _Context != null; }
+        }
+
+        /// <summary>
         /// Start the background loop.
         /// </summary>
         public void Start()

@@ -15,7 +15,7 @@ namespace Armor.Agent
     /// </summary>
     public sealed class AboutWindow : Window
     {
-        private const string RepositoryUrl = "https://github.com/jchristn/Armor";
+        private const string RepositoryUrl = Armor.Core.Constants.RepositoryUrl;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="AboutWindow"/> class.
