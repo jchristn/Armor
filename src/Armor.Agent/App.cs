@@ -14,8 +14,8 @@ namespace Armor.Agent
     using Avalonia.Threading;
 
     /// <summary>
-    /// The Avalonia application for the Armor agent. It builds the tray icon and its menu (About, Open,
-    /// Status, Exit) and starts the background agent host that runs scheduled backups. The status menu
+    /// The Avalonia application for the Armor agent. It builds the tray icon and its menu (the version line,
+    /// About, Open, Back up now, Status, Exit) and starts the background agent host that runs scheduled backups. The status menu
     /// item reflects the host's current state.
     /// </summary>
     public sealed class App : Application
@@ -51,6 +51,10 @@ namespace Armor.Agent
         private void BuildTray()
         {
             NativeMenu menu = new NativeMenu();
+
+            // The running version, like the Mux and Armada Harbor trays: a disabled first line.
+            menu.Items.Add(new NativeMenuItem(AgentVersion.VersionLine()) { IsEnabled = false });
+            menu.Items.Add(new NativeMenuItemSeparator());
 
             NativeMenuItem about = new NativeMenuItem("About");
             about.Click += OnAbout;

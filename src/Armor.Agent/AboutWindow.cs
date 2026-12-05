@@ -56,7 +56,7 @@ namespace Armor.Agent
             panel.Children.Add(tagline);
 
             TextBlock version = new TextBlock();
-            version.Text = "Version " + (Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "0.1.0");
+            version.Text = "Version " + AgentVersion.Version();
             version.HorizontalAlignment = HorizontalAlignment.Center;
             panel.Children.Add(version);
 

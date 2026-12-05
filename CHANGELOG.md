@@ -6,11 +6,6 @@ adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Changed
-- **Clearer steps past macOS's "Armor Not Opened" prompt.** The release notes now open with the exact
-  dialog text and how to get past it (and the same for Windows SmartScreen), and the unsigned `.dmg`
-  includes an *If Armor won't open.txt* note beside the app.
-
 ## [0.5.0] - 2026-11-19
 
 First release with downloadable installers on
@@ -28,6 +23,11 @@ First release with downloadable installers on
   failure, so one hung run can no longer stop every other schedule.
 
 ### Changed
+- **Clearer steps past macOS's "Armor Not Opened" prompt.** The release notes now open with the exact
+  dialog text and how to get past it (and the same for Windows SmartScreen), and the unsigned `.dmg`
+  includes an *If Armor won't open.txt* note beside the app.
+- **The tray menu shows the running version.** Its first line is a disabled *Armor 0.5.0*, like the Mux
+  and Armada trays, and the About window shows the same version (`0.5.0` rather than `0.5.0.0`).
 - **Linux packages start the agent with your desktop session.** The `.deb` and `.rpm` install an
   `/etc/xdg/autostart` entry and an application-menu entry instead of a root systemd service, so the tray
   agent runs as you, with your display and your `~/.armor`. They also declare the ICU, X11, and
