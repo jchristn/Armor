@@ -27,6 +27,9 @@ OutputBaseFilename={{OutputBaseName}}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+; The Armor logo for the setup program (staged beside this script); empty leaves Inno's default.
+{{SetupIconLine}}
+UninstallDisplayIcon={app}\{#MyAppExeName}
 ArchitecturesAllowed={{ArchitecturesAllowed}}
 ArchitecturesInstallIn64BitMode={{ArchitecturesInstallIn64BitMode}}
 PrivilegesRequired=admin

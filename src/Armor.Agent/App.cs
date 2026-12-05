@@ -97,10 +97,10 @@ namespace Armor.Agent
         {
             try
             {
-                // The macOS menu bar scales the image to its own height on a Retina display, where the 32px ICO
-                // comes out blurry; the 512px PNG stays sharp. Windows and Linux trays use the ICO.
-                string resource = OperatingSystem.IsMacOS() ? "Armor.Agent.logo.png" : "Armor.Agent.logo.ico";
-                Stream? stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resource);
+                // The .ico is the logo cropped to the shield, so it fills the tray slot. It carries frames from
+                // 16px to 256px: Windows picks the small ones, and the macOS menu bar (which scales to its own
+                // height on Retina) and Linux trays decode the largest, so the icon stays sharp everywhere.
+                Stream? stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Armor.Agent.logo.ico");
                 if (stream == null)
                     return null;
                 using (stream)

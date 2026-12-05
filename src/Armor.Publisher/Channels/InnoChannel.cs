@@ -27,6 +27,7 @@ namespace Armor.Publisher.Channels
             string template = ReadTemplate();
             // Stage the license once; iscc reads LicenseFile relative to the .iss location (StagingDir).
             string licenseRel = StageLicense(context);
+            string setupIconLine = StageSetupIcon(context);
             List<string> outputs = new List<string>();
 
             foreach (string rid in context.Runtimes)
@@ -51,6 +52,7 @@ namespace Armor.Publisher.Channels
                     .Replace("{{ArchitecturesInstallIn64BitMode}}", arch)
                     .Replace("{{PayloadDir}}", payloadDir)
                     .Replace("{{LicenseFile}}", licenseRel)
+                    .Replace("{{SetupIconLine}}", setupIconLine)
                     .Replace("{{ExtraIcons}}", BuildExtraIcons(context))
                     .Replace("{{ExeName}}", context.ExeName + ".exe")
                     .Replace("{{OutputDir}}", context.OutputDir)
@@ -103,6 +105,23 @@ namespace Armor.Publisher.Channels
             string dst = Path.Combine(context.StagingDir, "LICENSE.txt");
             File.Copy(src, dst, overwrite: true);
             return "LICENSE.txt";
+        }
+
+        /// <summary>
+        /// Copies assets/logo.ico into the staging dir and returns the .iss line that makes it the setup
+        /// program's icon, or an empty string (Inno's default icon) when the logo is missing.
+        /// </summary>
+        private static string StageSetupIcon(ChannelContext context)
+        {
+            string src = Path.Combine(context.RepoRoot, "assets", "logo.ico");
+            if (!File.Exists(src))
+            {
+                Console.WriteLine("[inno] WARNING: assets/logo.ico not found; the setup program will use Inno's default icon.");
+                return "";
+            }
+
+            File.Copy(src, Path.Combine(context.StagingDir, "logo.ico"), overwrite: true);
+            return "SetupIconFile=logo.ico";
         }
 
         /// <summary>Finds iscc.exe on PATH or at the standard Inno Setup 6 install locations.</summary>

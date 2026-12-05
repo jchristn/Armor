@@ -26,6 +26,12 @@ First release with downloadable installers on
 - **Clearer steps past macOS's "Armor Not Opened" prompt.** The release notes now open with the exact
   dialog text and how to get past it (and the same for Windows SmartScreen), and the unsigned `.dmg`
   includes an *If Armor won't open.txt* note beside the app.
+- **New logo.** A shield-and-padlock logo replaces the old one everywhere: the tray and menu-bar icon,
+  the About window, the macOS app and installer icons, the Windows executables and setup program, the
+  Linux menu entry, and the README. `assets/logo.ico` (16–256 px, cropped to the shield) is generated
+  from `assets/logo.png`.
+- **The GitHub link is clickable** in the About window and on the console's help screen (F1), as it
+  already was on the startup splash.
 - **The tray menu shows the running version.** Its first line is a disabled *Armor 0.5.0*, like the Mux
   and Armada trays, and the About window shows the same version (`0.5.0` rather than `0.5.0.0`).
 - **Linux packages start the agent with your desktop session.** The `.deb` and `.rpm` install an

@@ -5,6 +5,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AssemblyName>Armor.Tui</AssemblyName>
+    <ApplicationIcon>..\..\assets\logo.ico</ApplicationIcon>
     <Description>Armor TUI: the menu-driven terminal console for managing policies, schedules, storage targets, encryption keys, backups, and restores.</Description>
   </PropertyGroup>
 

@@ -347,7 +347,7 @@ namespace Armor.Tui
                         ? assemblyVersion.Major + "." + assemblyVersion.Minor + "." + assemblyVersion.Build
                         : "0.1.0";
                     ArmorSplashModal splash = new ArmorSplashModal("Armor", ArmorBanner.SplashLines(version));
-                    await ShowSplashWithClickableLinksAsync(splash).ConfigureAwait(false);
+                    await ShowWithClickableLinksAsync(splash, autoDismiss: true).ConfigureAwait(false);
                 }
 
                 App().Focus("nav");
@@ -361,15 +361,18 @@ namespace Armor.Tui
         }
 
         /// <summary>
-        /// Show the startup splash with its URLs clickable. The splash is a modal, and the framework's Modal
+        /// Show a splash-style modal (the startup splash or the help screen) with its URLs clickable. The splash is a modal, and the framework's Modal
         /// base has no mouse hook, so for the life of the splash this turns off widget mouse-routing — which
         /// sends every mouse event to <see cref="TuiApplication.MouseReceived"/> instead of the panes behind
         /// the modal — and hit-tests each click against the link rectangles the splash registers as it draws.
         /// A left click on a URL opens it in the browser and leaves the splash open. The splash closes on any
-        /// key or automatically after <see cref="SplashAutoDismiss"/>. Routing is restored when it closes.
+        /// key, and the startup splash also closes after <see cref="SplashAutoDismiss"/>. Routing is restored when
+        /// it closes.
         /// </summary>
         /// <param name="splash">The splash modal to show. Cannot be null.</param>
-        private async Task ShowSplashWithClickableLinksAsync(ArmorSplashModal splash)
+        /// <param name="autoDismiss">True to close it after <see cref="SplashAutoDismiss"/> (the startup splash);
+        /// false to leave it open until a key is pressed (the help screen).</param>
+        private async Task ShowWithClickableLinksAsync(ArmorSplashModal splash, bool autoDismiss)
         {
             TuiApplication app = App();
             LinkRegistry registry = new LinkRegistry();
@@ -394,19 +397,22 @@ namespace Armor.Tui
             }
 
             app.MouseReceived += OnMouse;
-            using CancellationTokenSource autoDismiss = new CancellationTokenSource();
+            using CancellationTokenSource dismissTimer = new CancellationTokenSource();
             try
             {
-                _ = Task.Delay(SplashAutoDismiss, autoDismiss.Token).ContinueWith(
-                    _ => Post(() => splash.RequestClose(0)),
-                    autoDismiss.Token,
-                    TaskContinuationOptions.OnlyOnRanToCompletion,
-                    TaskScheduler.Default);
+                if (autoDismiss)
+                {
+                    _ = Task.Delay(SplashAutoDismiss, dismissTimer.Token).ContinueWith(
+                        _ => Post(() => splash.RequestClose(0)),
+                        dismissTimer.Token,
+                        TaskContinuationOptions.OnlyOnRanToCompletion,
+                        TaskScheduler.Default);
+                }
                 await app.ShowAsync(splash).ConfigureAwait(false);
             }
             finally
             {
-                autoDismiss.Cancel();
+                dismissTimer.Cancel();
                 app.MouseReceived -= OnMouse;
                 app.Links = null;
                 app.EnableMouseRouting = previousRouting;
@@ -2941,10 +2947,13 @@ namespace Armor.Tui
                 HelpRow("", ""),
                 HelpRow("F1", "Show this help"),
                 HelpRow("CTRL+Q", "Quit"),
+                HelpRow("", ""),
+                HelpRow("Project", "https://github.com/jchristn/Armor"),
             };
 
-            // Left-aligned so the two columns line up (the splash modal centers by default).
-            return App().ShowAsync(new ArmorSplashModal("Keyboard shortcuts", lines, "Press any key to continue", centered: false));
+            // Left-aligned so the two columns line up (the splash modal centers by default). The project URL
+            // is drawn as a link and opens in the browser when clicked, as on the startup splash.
+            return ShowWithClickableLinksAsync(new ArmorSplashModal("Keyboard shortcuts", lines, "Press any key to continue", centered: false), autoDismiss: false);
         }
 
         private static string HelpRow(string keys, string description)

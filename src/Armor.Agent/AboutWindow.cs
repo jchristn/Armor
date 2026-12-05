@@ -15,6 +15,8 @@ namespace Armor.Agent
     /// </summary>
     public sealed class AboutWindow : Window
     {
+        private const string RepositoryUrl = "https://github.com/jchristn/Armor";
+
         /// <summary>
         /// Initializes a new instance of the <see cref="AboutWindow"/> class.
         /// </summary>
@@ -22,7 +24,7 @@ namespace Armor.Agent
         {
             Title = "About Armor";
             Width = 380;
-            Height = 320;
+            Height = 340;
             CanResize = false;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
@@ -60,9 +62,12 @@ namespace Armor.Agent
             version.HorizontalAlignment = HorizontalAlignment.Center;
             panel.Children.Add(version);
 
-            TextBlock repo = new TextBlock();
-            repo.Text = "https://github.com/jchristn/Armor";
+            // A real link: clicking it opens the repository in the default browser.
+            HyperlinkButton repo = new HyperlinkButton();
+            repo.Content = RepositoryUrl;
+            repo.NavigateUri = new Uri(RepositoryUrl);
             repo.HorizontalAlignment = HorizontalAlignment.Center;
+            ToolTip.SetTip(repo, "Open in your browser");
             panel.Children.Add(repo);
 
             Button close = new Button();

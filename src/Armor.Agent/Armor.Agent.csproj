@@ -4,7 +4,7 @@
     <OutputType>WinExe</OutputType>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <ApplicationIcon>Assets\logo.ico</ApplicationIcon>
+    <ApplicationIcon>..\..\assets\logo.ico</ApplicationIcon>
     <!--
       We author no XAML (the Avalonia app is entirely code), so disable the Avalonia XAML
       compilation task. It otherwise runs for AvaloniaResource items and races on the
@@ -23,8 +23,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Assets\logo.ico" LogicalName="Armor.Agent.logo.ico" />
-    <EmbeddedResource Include="Assets\logo.png" LogicalName="Armor.Agent.logo.png" />
+    <!-- The repository's one logo (assets/): the .ico for the tray and the Windows executable, the
+         full-size .png for the About window. -->
+    <EmbeddedResource Include="..\..\assets\logo.ico" LogicalName="Armor.Agent.logo.ico" />
+    <EmbeddedResource Include="..\..\assets\logo.png" LogicalName="Armor.Agent.logo.png" />
   </ItemGroup>
 
   <ItemGroup>
