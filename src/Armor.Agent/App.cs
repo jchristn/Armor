@@ -86,6 +86,13 @@ namespace Armor.Agent
             _Tray.ToolTipText = "Armor — data protection for the paranoid";
             _Tray.Icon = LoadIcon();
             _Tray.Menu = menu;
+
+            // macOS menu-bar icons are template images, like the Mux and Armada trays: the system draws the
+            // glyph from its alpha alone, in the menu bar's own color, so it follows light and dark mode. The
+            // logo's white ring and padlock are transparent, so the template reads as the shield outline with
+            // the padlock cut out of its face.
+            if (OperatingSystem.IsMacOS())
+                MacOSProperties.SetIsTemplateIcon(_Tray, true);
             _Tray.IsVisible = true;
 
             // Avalonia 12 only creates the native tray icon once it is attached to the application; a TrayIcon

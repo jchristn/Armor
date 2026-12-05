@@ -39,13 +39,13 @@ namespace Armor.Agent
 
         /// <summary>
         /// The tray menu's first, disabled line: the product name and the running version, for example
-        /// <c>Armor 0.5.0</c>.
+        /// <c>Armor v0.5.0</c>.
         /// </summary>
         /// <returns>The version line. Never null.</returns>
         public static string VersionLine()
         {
             string version = Version();
-            return version.Length == 0 ? ProductName : ProductName + " " + version;
+            return version.Length == 0 ? ProductName : ProductName + " v" + version;
         }
     }
 }
